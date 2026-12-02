@@ -1,4 +1,4 @@
-name: Python and Docker CI
+name: DevOps CI Pipeline
 
 on:
   push:
@@ -8,23 +8,47 @@ on:
     branches: [main]
 
 jobs:
-  build-and-test:
+  build-and-validate:
     runs-on: ubuntu-latest
 
     steps:
+      # 1. Checkout repository
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # 2. Setup Python
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
+      # 3. Run Python application
       - name: Run Python application
         run: python app.py
 
+      # 4. Build Docker image
       - name: Build Docker image
         run: docker build -t devops-health-check:${{ github.sha }} .
 
+      # 5. Verify Docker image
       - name: Verify Docker image
         run: docker image inspect devops-health-check:${{ github.sha }}
+
+      # 6. Setup Terraform
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      # 7. Check Terraform formatting
+      - name: Terraform Format
+        run: terraform fmt -check -recursive
+        working-directory: terraform
+
+      # 8. Initialize Terraform
+      - name: Terraform Init
+        run: terraform init -backend=false
+        working-directory: terraform
+
+      # 9. Validate Terraform
+      - name: Terraform Validate
+        run: terraform validate
+        working-directory: terraform
