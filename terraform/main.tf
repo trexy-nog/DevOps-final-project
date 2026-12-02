@@ -4,8 +4,8 @@ terraform {
 
 resource "terraform_data" "devops_project" {
   input = {
-    project = "DevOps System Health Check"
-    version = "1.0"
+    project     = "DevOps System Health Check"
+    version     = "1.0"
     environment = "local"
   }
 }
